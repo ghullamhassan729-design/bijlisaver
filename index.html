@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BijliSaver — Bijli Bill &amp; Solar Calculator Pakistan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef3ee;
+        --surface: #ffffff;
+        --surface-2: #e3ece1;
+        --ink: #12241a;
+        --ink-soft: #47604f;
+        --line: #c9d8c8;
+        --green: #0b6e39;
+        --green-deep: #084d28;
+        --amber: #f2a007;
+        --amber-soft: #fdeecb;
+        --red: #b3382c;
+        --shadow: 0 10px 30px rgba(10, 50, 28, .10);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1511;
+          --surface: #16211a;
+          --surface-2: #1d2c21;
+          --ink: #e9f2ea;
+          --ink-soft: #a3bda9;
+          --line: #2c4232;
+          --green: #2fae62;
+          --green-deep: #7ed79e;
+          --amber: #ffb62e;
+          --amber-soft: #3a2c08;
+          --red: #e07a6d;
+          --shadow: 0 10px 30px rgba(0,0,0,.45);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px 64px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background: linear-gradient(135deg, #07522a 0%, #0b6e39 55%, #128a47 100%);
+        color: #fff;
+        border-radius: 0 0 28px 28px;
+        padding: 34px 18px 30px;
+        margin: 0 -18px;
+      }
+      .hero-inner { max-width: 1080px; margin: 0 auto; }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .bolt {
+        width: 46px; height: 46px; flex: none;
+        background: var(--amber); border-radius: 13px;
+        display: grid; place-items: center;
+        box-shadow: 0 6px 16px rgba(0,0,0,.25);
+      }
+      .bolt svg { width: 26px; height: 26px; }
+      .brand h1 {
+        margin: 0; font-size: clamp(1.9rem, 6vw, 2.9rem);
+        font-weight: 800; letter-spacing: -.01em; line-height: 1.05;
+      }
+      .brand h1 span { color: var(--amber); }
+      .hero p.tagline {
+        margin: 14px 0 0; font-size: clamp(1rem, 3.4vw, 1.2rem);
+        max-width: 620px; color: #dff3e3;
+      }
+      .hero p.tagline b { color: #fff; }
+      .hero .urdu { color: #ffe1a1; font-weight: 600; }
+
+      /* live summary strip */
+      .summary {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        margin-top: 22px;
+      }
+      .stat {
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 16px; padding: 12px 14px;
+        backdrop-filter: blur(4px);
+      }
+      .stat .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #cdeeda; font-weight: 700; }
+      .stat .v { font-size: clamp(1.25rem, 4.6vw, 1.8rem); font-weight: 800; line-height: 1.15; margin-top: 2px; }
+      .stat .u { font-size: .78rem; color: #cdeeda; }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 40px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sec-num {
+        font-weight: 800; color: var(--green); background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 2px 10px; font-size: .95rem;
+      }
+      h2 { margin: 0; font-size: clamp(1.35rem, 4.5vw, 1.8rem); font-weight: 800; letter-spacing: -.01em; }
+      .sec-sub { color: var(--ink-soft); margin: 2px 0 18px; font-size: .98rem; }
+      .sec-sub .ur { font-weight: 600; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; box-shadow: var(--shadow); padding: 20px;
+      }
+
+      /* ---------- Appliances ---------- */
+      .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+      .app {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; padding: 14px 16px;
+        transition: border-color .15s ease, box-shadow .15s ease;
+      }
+      .app.on { border-color: var(--green); box-shadow: 0 4px 18px rgba(11,110,57,.14); }
+      .app-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+      .app-name { font-weight: 700; font-size: 1.02rem; line-height: 1.25; }
+      .app-ur { color: var(--ink-soft); font-size: .85rem; }
+      .app-units { text-align: right; flex: none; }
+      .app-units .n { font-weight: 800; font-size: 1.15rem; color: var(--green-deep); }
+      .app-units .l { font-size: .7rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
+      .app-ctrls { display: flex; gap: 14px; align-items: flex-end; margin-top: 12px; flex-wrap: wrap; }
+      .field { display: flex; flex-direction: column; gap: 4px; }
+      .field label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+      .field input {
+        width: 76px; padding: 6px 8px; font: inherit; font-size: .95rem;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--bg); color: var(--ink);
+      }
+      .field input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+      .stepper { display: flex; align-items: center; gap: 2px; }
+      .stepper button {
+        width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink); font-size: 1.25rem; font-weight: 700;
+        cursor: pointer; line-height: 1;
+      }
+      .stepper button:active { background: var(--green); color: #fff; }
+      .stepper .qty { min-width: 34px; text-align: center; font-weight: 800; font-size: 1.05rem; }
+
+      .totals {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px; margin-top: 14px;
+      }
+      .total-box { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; }
+      .total-box .k { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+      .total-box .v { font-size: 1.55rem; font-weight: 800; margin-top: 2px; }
+      .total-box .v small { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+      #topConsumer { font-size: 1.02rem; line-height: 1.35; padding-top: 6px; }
+
+      /* ---------- Bill ---------- */
+      .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+      .seg button {
+        border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700;
+        padding: 8px 16px; border-radius: 9px; cursor: pointer; min-height: 40px;
+      }
+      .seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+      .bill-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; }
+      @media (max-width: 720px) { .bill-grid { grid-template-columns: 1fr; } }
+      table.slabs { width: 100%; border-collapse: collapse; font-size: .95rem; }
+      table.slabs th, table.slabs td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+      table.slabs th:first-child, table.slabs td:first-child { text-align: left; }
+      table.slabs th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); }
+      table.slabs tr.empty { opacity: .38; }
+      .bill-big { background: var(--green-deep); color: #fff; border-radius: 16px; padding: 20px; }
+      @media (prefers-color-scheme: dark) { .bill-big { background: #123d22; } }
+      .bill-big .k { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: #bfe6cb; font-weight: 700; }
+      .bill-big .amount { font-size: clamp(2rem, 7vw, 2.7rem); font-weight: 800; line-height: 1.1; margin: 4px 0; }
+      .bill-big .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.22); font-size: .95rem; }
+      .bill-big .row b { font-weight: 700; }
+      .note { font-size: .85rem; color: var(--ink-soft); margin-top: 12px; }
+      .lifeline {
+        margin-top: 14px; background: var(--amber-soft); border: 1px solid var(--amber);
+        border-radius: 14px; padding: 12px 16px; font-size: .93rem;
+      }
+      .lifeline b { color: inherit; }
+
+      /* ---------- Solar ---------- */
+      .solar-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 20px; }
+      @media (max-width: 720px) { .solar-grid { grid-template-columns: 1fr; } }
+      .solar-inputs .field { margin-bottom: 14px; }
+      .solar-inputs .field input { width: 100%; }
+      .solar-inputs .hint { font-size: .8rem; color: var(--ink-soft); margin-top: 2px; }
+      .solar-results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .sr {
+        background: var(--surface-2); border-radius: 14px; padding: 16px;
+      }
+      .sr.wide { grid-column: 1 / -1; background: var(--amber-soft); border: 1px solid var(--amber); }
+      .sr .k { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+      .sr.wide .k { color: inherit; opacity: .75; }
+      .sr .v { font-size: 1.6rem; font-weight: 800; margin-top: 2px; line-height: 1.15; }
+      .sr .v small { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+      .sr .d { font-size: .85rem; color: var(--ink-soft); margin-top: 2px; }
+      .sr.wide .d { color: inherit; opacity: .8; }
+
+      /* ---------- Tips ---------- */
+      .tips { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+      .tip { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+      .tip h3 { margin: 0 0 4px; font-size: 1.02rem; font-weight: 700; display: flex; gap: 9px; align-items: center; }
+      .tip h3 .ic { width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--surface-2); display: grid; place-items: center; }
+      .tip h3 .ic svg { width: 17px; height: 17px; }
+      .tip p { margin: 0; font-size: .92rem; color: var(--ink-soft); }
+      .tip p b { color: var(--ink); }
+      .tip .save { display: inline-block; margin-top: 8px; font-size: .78rem; font-weight: 700; background: var(--surface-2); color: var(--green-deep); border-radius: 999px; padding: 3px 10px; }
+
+      footer { margin-top: 46px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--ink-soft); font-size: .86rem; }
+      footer b { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <div class="hero-inner">
+          <div class="brand">
+            <div class="bolt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="#12241a"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2z"/></svg>
+            </div>
+            <h1>Bijli<span>Saver</span></h1>
+          </div>
+          <p class="tagline">
+            Pakistan homes: estimate your <b>electricity bill</b>, find the right <b>solar system size</b>, and cut your units.
+            <span class="urdu">— Apne ghar ka bill khud hisaab karein, solar ka size jaanen, aur bijli bachayein.</span>
+          </p>
+          <div class="summary" aria-live="polite">
+            <div class="stat">
+              <div class="k">Monthly Units · Mahana Units</div>
+              <div class="v" id="sumUnits">0</div>
+              <div class="u">units (kWh) per month</div>
+            </div>
+            <div class="stat">
+              <div class="k">Estimated Bill · Andazan Bill</div>
+              <div class="v" id="sumBill">Rs 0</div>
+              <div class="u">taxes ke saath andazan</div>
+            </div>
+            <div class="stat">
+              <div class="k">Solar Size · Solar System</div>
+              <div class="v" id="sumSolar">0 kW</div>
+              <div class="u">yeh load chalane ke liye</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= 1. APPLIANCES ================= -->
+      <section id="appliances">
+        <div class="sec-head"><span class="sec-num">Step 1</span><h2>Pick Your Appliances</h2></div>
+        <p class="sec-sub"><span class="ur">Apne ghar ki cheezein chunein</span> — set how many you have and how many hours each runs daily. Watt aur ghante aap badal bhi sakte hain. Units khud-ba-khud hisaab ho jayenge.</p>
+        <div class="apps" id="appGrid"></div>
+        <div class="totals">
+          <div class="total-box">
+            <div class="k">Daily Units · Rozana</div>
+            <div class="v"><span id="dailyUnits">0</span> <small>units / din</small></div>
+          </div>
+          <div class="total-box">
+            <div class="k">Monthly Units · Mahana</div>
+            <div class="v"><span id="monthlyUnits">0</span> <small>units / mahina (30 din)</small></div>
+          </div>
+          <div class="total-box">
+            <div class="k">Biggest Load · Sab Se Zyada Bijli</div>
+            <div class="v" id="topConsumer">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. BILL ================= -->
+      <section id="bill">
+        <div class="sec-head"><span class="sec-num">Step 2</span><h2>Your Estimated Bill</h2></div>
+        <p class="sec-sub"><span class="ur">Aap ka andazan bill</span> — Pakistan ke residential slab rates par hisaab. Pehle 100 units saste, us ke baad har slab mehenga — isi liye units kam karna sab se zyada faida deta hai.</p>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+            <div>
+              <div style="font-weight:700;">Consumer Type · Sarif Ki Qisam</div>
+              <div style="font-size:.85rem;color:var(--ink-soft);">Protected = pichle 6 mahine se 200 units se kam istemal</div>
+            </div>
+            <div class="seg" role="group" aria-label="Consumer type">
+              <button id="btnProtected" aria-pressed="false">Protected</button>
+              <button id="btnNonProtected" aria-pressed="true">Non-Protected</button>
+            </div>
+          </div>
+          <div class="bill-grid">
+            <div>
+              <table class="slabs" aria-label="Slab breakdown">
+                <thead>
+                  <tr><th>Slab (units)</th><th>Rate / unit</th><th>Units</th><th>Amount</th></tr>
+                </thead>
+                <tbody id="slabBody"></tbody>
+              </table>
+              <div class="lifeline" id="lifelineTip"></div>
+            </div>
+            <div class="bill-big" aria-live="polite">
+              <div class="k">Total Estimated Bill · Kul Andazan Bill</div>
+              <div class="amount" id="billTotal">Rs 0</div>
+              <div class="row"><span>Units used · Istemal shuda units</span><b id="billUnits">0</b></div>
+              <div class="row"><span>Base tariff total · Bunyadi qeemat</span><b id="billBase">Rs 0</b></div>
+              <div class="row"><span>Taxes &amp; fees (andazan ~25%)</span><b id="billTax">Rs 0</b></div>
+              <div class="row"><span>Average rate · Fi unit ausat</span><b id="billAvg">Rs 0</b></div>
+            </div>
+          </div>
+          <p class="note">Note: Ye sirf andaza hai. Asal bill aap ki bijli company (LESCO, IESCO, K-Electric waghera), Fuel Price Adjustment (FPA) aur taxes ki wajah se mukhtalif ho sakta hai. Rates: residential base tariff slabs (2024–25). <em>This is an estimate — your actual bill varies by DISCO, FPA and taxes.</em></p>
+        </div>
+      </section>
+
+      <!-- ================= 3. SOLAR ================= -->
+      <section id="solar">
+        <div class="sec-head"><span class="sec-num">Step 3</span><h2>Solar Calculator</h2></div>
+        <p class="sec-sub"><span class="ur">Solar ka hisaab</span> — kitne kW ka system lage ga, kitni laagat aayegi, aur har mahine kitni bachat hogi. Units upar wale hisaab se khud aa jate hain; chahein to khud bhi likh sakte hain.</p>
+        <div class="card">
+          <div class="solar-grid">
+            <div class="solar-inputs">
+              <div class="field">
+                <label for="solarUnits">Monthly Units · Mahana Units</label>
+                <input type="number" id="solarUnits" min="0" step="10" value="0" />
+                <div class="hint">Apne pichle bill se units dekh kar bhi likh sakte hain.</div>
+              </div>
+              <div class="field">
+                <label for="solarCost">System Cost per kW (Rs)</label>
+                <input type="number" id="solarCost" min="50000" step="5000" value="140000" />
+                <div class="hint">Andazan Rs 1,20,000 – 1,60,000 per kW (panels, inverter, structure, installation shamil). Apne sheher ke rate se badal lein.</div>
+              </div>
+              <div class="field">
+                <label for="solarCover">Bill Cover Karna Hai · Coverage</label>
+                <input type="number" id="solarCover" min="10" max="100" step="5" value="90" />
+                <div class="hint">% of units solar se pure karne hain (aam tor par 90% rakha jata hai).</div>
+              </div>
+            </div>
+            <div class="solar-results" aria-live="polite">
+              <div class="sr wide">
+                <div class="k">Recommended System · Tajweez Karda System</div>
+                <div class="v"><span id="solarKw">0</span> kW</div>
+                <div class="d" id="solarPanels">— panels (585W each)</div>
+              </div>
+              <div class="sr">
+                <div class="k">Estimated Cost · Andazan Laagat</div>
+                <div class="v" id="solarPrice">Rs 0</div>
+                <div class="d">Ek dafa ki investment</div>
+              </div>
+              <div class="sr">
+                <div class="k">Monthly Saving · Mahana Bachat</div>
+                <div class="v" id="solarSave">Rs 0</div>
+                <div class="d" id="solarSaveYear">Rs 0 per year · saalana</div>
+              </div>
+              <div class="sr">
+                <div class="k">Payback Time · Paisa Wapas</div>
+                <div class="v" id="solarPayback">—</div>
+                <div class="d">Us ke baad bijli taqreeban muft</div>
+              </div>
+              <div class="sr">
+                <div class="k">25-Year Saving · 25 Saal Ki Bachat</div>
+                <div class="v" id="solar25">Rs 0</div>
+                <div class="d">Laagat nikal kar kul bachat (andazan)</div>
+              </div>
+            </div>
+          </div>
+          <p class="note">Hisaab is bunyad par hai: Pakistan mein 1 kW solar mahana andazan 120 units banata hai (saal bhar ki ausat dhoop). Net metering ho to fazil bijli grid ko ja kar bill mazeed kam kar deti hai. <em>Assumes ~120 units/month per kW, the yearly average for most of Pakistan.</em></p>
+        </div>
+      </section>
+
+      <!-- ================= 4. TIPS ================= -->
+      <section id="tips">
+        <div class="sec-head"><span class="sec-num">Step 4</span><h2>Load Shedding &amp; Saving Tips</h2></div>
+        <p class="sec-sub"><span class="ur">Bijli bachane aur load shedding se nipatne ke tareeqe</span> — chhoti tabdeeliyan, bara farq.</p>
+        <div class="tips">
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></span>Run AC at 27°C</h3>
+            <p>AC ko <b>27°C</b> par chalain — har 1 degree kam karne se bijli ~6% zyada lagti hai. Inverter AC lamba arsa chalane par sab se sasta parta hai.</p>
+            <span class="save">Bachat: AC units mein ~25% tak</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2z"/></svg></span>Switch to Inverter Fans</h3>
+            <p>Purana pankha <b>75–100W</b> leta hai, inverter (BLDC) fan sirf <b>30–35W</b>. Ghar ke 3 pankhe badalne se mahana 60+ units bach sakte hain.</p>
+            <span class="save">Bachat: ~60 units / mahina (3 fans)</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>Avoid Peak Hours</h3>
+            <p><b>Shaam 5 se raat 11 baje</b> peak time hai — istri, washing machine aur water pump is waqt na chalain. Ye cheezein subah ya dopahar ko chalain.</p>
+            <span class="save">Faida: Peak rate aur load shedding dono se bachao</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span>LED Lights Everywhere</h3>
+            <p>Energy saver aur purane bulb hata kar <b>LED (9–12W)</b> lagain. Roshni wahi, bijli 5 guna kam — aur LED load shedding mein UPS par bhi der tak chalta hai.</p>
+            <span class="save">Bachat: Har bulb par ~75% kam bijli</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 10h14M10 6h4"/></svg></span>Fridge Habits</h3>
+            <p>Fridge ka darwaza bar bar na kholein, garam khana andar na rakhein, aur peeche ki jaali saaf rakhein. Fridge <b>24 ghante</b> chalta hai — chhoti bachat bhi bari ban jati hai.</p>
+            <span class="save">Bachat: ~10–15 units / mahina</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><path d="M12 3v9M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></span>Kill Standby Power</h3>
+            <p>TV, charger aur microwave band karne ke baad bhi bijli khate rehte hain. <b>Switch board se off</b> karein ya extension strip ka ek switch band kar dein.</p>
+            <span class="save">Bachat: Bill ka ~5% tak</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M20 11v2M7 11v2M10.5 11v2"/></svg></span>Care for Your UPS Battery</h3>
+            <p>Load shedding mein UPS battery ko <b>pura discharge</b> na honay dein, paani (distilled) waqt par check karein, aur battery ko hawa-daar jagah rakhein. Battery zyada arsa chalegi, kharcha kam hoga.</p>
+            <span class="save">Faida: Battery life dugni tak</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><path d="M4 20 20 4M4 4h6M4 4v6M20 20h-6M20 20v-6"/></svg></span>Charge Smart in Bijli Hours</h3>
+            <p>Jab bijli mojood ho, usi waqt <b>phones, rechargeable lights aur fans</b> charge kar lein aur paani ki tanki bhar lein — taake load shedding ke ghante aaram se guzrein.</p>
+            <span class="save">Faida: Load shedding mein zero pareshani</span>
+          </div>
+          <div class="tip">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0b6e39" stroke-width="2"><path d="M3 17h18M5 17V9l7-5 7 5v8M9.5 21v-6h5v6"/></svg></span>Go Solar Step by Step</h3>
+            <p>Pura system mehenga lage to <b>chhota system (1–3 kW)</b> se shuru karein — pankhe, lights aur fridge solar par kar lein. Baad mein net metering ke saath bara kar sakte hain.</p>
+            <span class="save">Faida: Load shedding se hamesha ke liye nijat ki shuruaat</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <b>BijliSaver</b> — STEM For Tomorrow ke liye banaya gaya ek student project. Bill aur solar ke tamam numbers andazan hain; asal bill ke liye apni bijli company ka bill dekhein.
+        <br />Made for Pakistani homes · Har ghar ke liye, har sheher ke liye.
+      </footer>
+    </div>
+
+    <script>
+      // ---------- Appliance data: [name EN, name Roman Urdu, watts, default qty, default hrs/day] ----------
+      var APPS = [
+        ["Ceiling Fan", "Chhat wala pankha", 75, 3, 12],
+        ["Inverter Fan (BLDC)", "Kam bijli wala pankha", 32, 0, 12],
+        ["LED Bulb", "LED bulb", 12, 6, 8],
+        ["Tube Light", "Tube light", 36, 0, 6],
+        ["LED TV", "TV", 100, 1, 5],
+        ["Refrigerator", "Fridge", 150, 1, 12],
+        ["Deep Freezer", "Freezer", 180, 0, 12],
+        ["Washing Machine", "Kapre dhone ki machine", 500, 0, 1],
+        ["Iron", "Istri", 1000, 0, 1],
+        ["AC 1 Ton (Inverter)", "AC — 1 ton", 1100, 0, 8],
+        ["AC 1.5 Ton (Inverter)", "AC — 1.5 ton", 1700, 0, 8],
+        ["Room Air Cooler", "Room cooler", 200, 0, 8],
+        ["Water Pump (1 HP)", "Paani ki motor", 750, 0, 1],
+        ["Microwave Oven", "Microwave", 1200, 0, 0.5],
+        ["Electric Geyser", "Bijli wala geyser", 2000, 0, 1],
+        ["Laptop / Computer", "Laptop ya computer", 65, 0, 6]
+      ];
+
+      // ---------- Slab tariffs (base tariff, residential, 2024-25) ----------
+      var SLABS_PROTECTED = [
+        { upTo: 100, rate: 3.95 },
+        { upTo: 200, rate: 7.93 },
+        { upTo: 300, rate: 12.15 },
+        { upTo: 400, rate: 14.62 },
+        { upTo: 500, rate: 16.47 },
+        { upTo: 600, rate: 18.31 },
+        { upTo: 700, rate: 19.99 },
+        { upTo: Infinity, rate: 22.30 }
+      ];
+      var SLABS_NONPROTECTED = [
+        { upTo: 100, rate: 7.74 },
+        { upTo: 200, rate: 10.06 },
+        { upTo: 300, rate: 12.15 },
+        { upTo: 400, rate: 14.62 },
+        { upTo: 500, rate: 16.47 },
+        { upTo: 600, rate: 18.31 },
+        { upTo: 700, rate: 19.99 },
+        { upTo: Infinity, rate: 22.30 }
+      ];
+      var TAX_FACTOR = 1.25; // andazan taxes & fees (GST, TV fee, fixed charges waghera)
+      var SOLAR_UNITS_PER_KW = 120; // units per month per kW, Pakistan yearly average
+
+      var state = { protectedMode: false, solarManual: false };
+      var appState = [];
+
+      function rs(n) { return "Rs " + Math.round(n).toLocaleString("en-PK"); }
+      function num(n, d) { return n.toLocaleString("en-PK", { maximumFractionDigits: d || 0 }); }
+
+      // ---------- Build appliance cards ----------
+      var grid = document.getElementById("appGrid");
+      APPS.forEach(function (a, i) {
+        appState.push({ watts: a[2], qty: a[3], hrs: a[4] });
+        var card = document.createElement("div");
+        card.className = "app";
+        card.id = "app-" + i;
+        card.innerHTML =
+          '<div class="app-top">' +
+            '<div><div class="app-name">' + a[0] + '</div><div class="app-ur">' + a[1] + '</div></div>' +
+            '<div class="app-units"><div class="n" id="au-' + i + '">0</div><div class="l">units / month</div></div>' +
+          '</div>' +
+          '<div class="app-ctrls">' +
+            '<div class="field"><label>Qty · Adad</label>' +
+              '<div class="stepper"><button type="button" data-act="minus" data-i="' + i + '" aria-label="Kam karein">−</button>' +
+              '<span class="qty" id="q-' + i + '">' + a[3] + '</span>' +
+              '<button type="button" data-act="plus" data-i="' + i + '" aria-label="Barhayein">+</button></div></div>' +
+            '<div class="field"><label>Watts</label><input type="number" min="0" step="5" value="' + a[2] + '" id="w-' + i + '" /></div>' +
+            '<div class="field"><label>Hours / day · Ghante</label><input type="number" min="0" max="24" step="0.5" value="' + a[4] + '" id="h-' + i + '" /></div>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+
+      grid.addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-act]");
+        if (!b) return;
+        var i = +b.getAttribute("data-i");
+        if (b.getAttribute("data-act") === "plus") appState[i].qty++;
+        else appState[i].qty = Math.max(0, appState[i].qty - 1);
+        document.getElementById("q-" + i).textContent = appState[i].qty;
+        state.solarManual = false;
+        recalc();
+      });
+      grid.addEventListener("input", function (e) {
+        var id = e.target.id || "";
+        var parts = id.split("-");
+        if (parts.length !== 2) return;
+        var i = +parts[1], v = parseFloat(e.target.value) || 0;
+        if (parts[0] === "w") appState[i].watts = Math.max(0, v);
+        if (parts[0] === "h") appState[i].hrs = Math.min(24, Math.max(0, v));
+        state.solarManual = false;
+        recalc();
+      });
+
+      // ---------- Bill calculation ----------
+      function billFor(units, protectedMode) {
+        var slabs = protectedMode ? SLABS_PROTECTED : SLABS_NONPROTECTED;
+        var rows = [], prev = 0, base = 0;
+        slabs.forEach(function (s) {
+          var inSlab = Math.max(0, Math.min(units, s.upTo) - prev);
+          var amt = inSlab * s.rate;
+          base += amt;
+          rows.push({ label: s.upTo === Infinity ? (prev + 1) + "+" : (prev + 1) + " – " + s.upTo, rate: s.rate, units: inSlab, amt: amt });
+          prev = s.upTo;
+        });
+        return { base: base, total: base * TAX_FACTOR, rows: rows };
+      }
+
+      // ---------- Solar calculation ----------
+      function solarFor(units, avgRate) {
+        var cover = Math.min(100, Math.max(10, parseFloat(document.getElementById("solarCover").value) || 90)) / 100;
+        var costPerKw = Math.max(0, parseFloat(document.getElementById("solarCost").value) || 140000);
+        var target = units * cover;
+        var rawKw = target / SOLAR_UNITS_PER_KW;
+        // round up to nearest standard size
+        var sizes = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30];
+        var kw = sizes[sizes.length - 1];
+        for (var s = 0; s < sizes.length; s++) { if (rawKw <= sizes[s]) { kw = sizes[s]; break; } }
+        if (units === 0) kw = 0;
+        var panels = kw === 0 ? 0 : Math.ceil(kw * 1000 / 585);
+        var cost = kw * costPerKw;
+        var genUnits = Math.min(units, kw * SOLAR_UNITS_PER_KW);
+        var saveMonth = genUnits * avgRate;
+        var saveYear = saveMonth * 12;
+        var payback = saveYear > 0 ? cost / saveYear : 0;
+        var save25 = saveYear * 25 - cost;
+        return { kw: kw, panels: panels, cost: cost, saveMonth: saveMonth, saveYear: saveYear, payback: payback, save25: save25 };
+      }
+
+      // ---------- Master recalc ----------
+      function recalc() {
+        var daily = 0, topName = "—", topUnits = 0;
+        appState.forEach(function (s, i) {
+          var monthly = s.watts * s.qty * s.hrs * 30 / 1000;
+          daily += s.watts * s.qty * s.hrs / 1000;
+          document.getElementById("au-" + i).textContent = num(monthly, monthly < 10 && monthly > 0 ? 1 : 0);
+          document.getElementById("app-" + i).classList.toggle("on", s.qty > 0);
+          if (monthly > topUnits) { topUnits = monthly; topName = APPS[i][0]; }
+        });
+        var monthly = Math.round(daily * 30);
+
+        document.getElementById("dailyUnits").textContent = num(daily, 1);
+        document.getElementById("monthlyUnits").textContent = num(monthly);
+        document.getElementById("topConsumer").textContent = monthly === 0 ? "—" : topName + " — " + num(topUnits) + " units";
+
+        // Bill
+        var bill = billFor(monthly, state.protectedMode);
+        var tbody = document.getElementById("slabBody");
+        var html = "";
+        bill.rows.forEach(function (r) {
+          html += '<tr class="' + (r.units === 0 ? "empty" : "") + '"><td>' + r.label + '</td><td>Rs ' + r.rate.toFixed(2) + '</td><td>' + num(r.units) + '</td><td>' + rs(r.amt) + '</td></tr>';
+        });
+        tbody.innerHTML = html;
+        document.getElementById("billTotal").textContent = rs(bill.total);
+        document.getElementById("billUnits").textContent = num(monthly) + " units";
+        document.getElementById("billBase").textContent = rs(bill.base);
+        document.getElementById("billTax").textContent = rs(bill.total - bill.base);
+        var avgRate = monthly > 0 ? bill.total / monthly : 0;
+        document.getElementById("billAvg").textContent = monthly > 0 ? "Rs " + avgRate.toFixed(1) : "Rs 0";
+
+        var tip = document.getElementById("lifelineTip");
+        if (monthly > 200) {
+          var bill200 = billFor(200, state.protectedMode);
+          tip.innerHTML = "<b>Units 200 tak le aayein</b> to bill andazan <b>" + rs(bill200.total) + "</b> ho jayega — yani har mahine <b>" + rs(bill.total - bill200.total) + " ki bachat</b>. Slab system mein aakhri units sab se mehngay hote hain.";
+        } else if (monthly > 100) {
+          var bill100 = billFor(100, state.protectedMode);
+          tip.innerHTML = "<b>Units 100 tak le aayein</b> to bill andazan <b>" + rs(bill100.total) + "</b> reh jayega — har mahine <b>" + rs(bill.total - bill100.total) + " ki bachat</b>.";
+        } else if (monthly > 0) {
+          tip.innerHTML = "<b>Shabaash!</b> Aap ka istemal sab se saste slab mein hai. Aise hi rakhein — 100 units se upar jane par rate barh jata hai.";
+        } else {
+          tip.innerHTML = "Upar appliances chunein — units barhte hi yahan bachat ka tareeqa nazar aayega.";
+        }
+
+        // Solar (units auto-sync unless user typed manually)
+        var solarInput = document.getElementById("solarUnits");
+        if (!state.solarManual) solarInput.value = monthly;
+        var solarUnits = Math.max(0, parseFloat(solarInput.value) || 0);
+        var sol = solarFor(solarUnits, avgRate > 0 ? avgRate : 30);
+        document.getElementById("solarKw").textContent = sol.kw;
+        document.getElementById("solarPanels").textContent = sol.panels > 0 ? "≈ " + sol.panels + " panels × 585W = " + (sol.panels * 585 / 1000).toFixed(1) + " kW panel capacity (inverter " + sol.kw + " kW)" : "— panels (585W each)";
+        document.getElementById("solarPrice").textContent = rs(sol.cost);
+        document.getElementById("solarSave").textContent = rs(sol.saveMonth);
+        document.getElementById("solarSaveYear").textContent = rs(sol.saveYear) + " per year · saalana";
+        document.getElementById("solarPayback").innerHTML = sol.payback > 0 ? sol.payback.toFixed(1) + " <small>years · saal</small>" : "—";
+        document.getElementById("solar25").textContent = sol.save25 > 0 ? rs(sol.save25) : "Rs 0";
+
+        // Hero summary
+        document.getElementById("sumUnits").textContent = num(monthly);
+        document.getElementById("sumBill").textContent = rs(bill.total);
+        document.getElementById("sumSolar").textContent = sol.kw + " kW";
+      }
+
+      // ---------- Controls ----------
+      document.getElementById("btnProtected").addEventListener("click", function () {
+        state.protectedMode = true;
+        this.setAttribute("aria-pressed", "true");
+        document.getElementById("btnNonProtected").setAttribute("aria-pressed", "false");
+        recalc();
+      });
+      document.getElementById("btnNonProtected").addEventListener("click", function () {
+        state.protectedMode = false;
+        this.setAttribute("aria-pressed", "true");
+        document.getElementById("btnProtected").setAttribute("aria-pressed", "false");
+        recalc();
+      });
+      document.getElementById("solarUnits").addEventListener("input", function () { state.solarManual = true; recalc(); });
+      document.getElementById("solarCost").addEventListener("input", recalc);
+      document.getElementById("solarCover").addEventListener("input", recalc);
+
+      recalc();
+    </script>
+  </body>
+</html>
